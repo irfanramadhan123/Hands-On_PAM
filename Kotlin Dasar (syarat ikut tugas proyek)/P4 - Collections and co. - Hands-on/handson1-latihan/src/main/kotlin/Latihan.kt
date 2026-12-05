@@ -1,15 +1,14 @@
 // Hands-on 1: Transformasi Collection
-// Solusi: Menggunakan chaining fungsi collection filter, sortedBy, dan map
+// Tugas: Dari daftar produk, tampilkan NAMA produk yang harganya di atas
+// sebuah threshold, terurut dari yang termurah ke termahal.
+// Konsep: filter, map, sortedBy
 
 data class Product(val nama: String, val harga: Int, val stok: Int)
 
 fun produkDiAtasHarga(produk: List<Product>, minHarga: Int): List<String> {
     return produk
-        // Menyaring produk yang harganya melebihi batas minHarga
         .filter { it.harga > minHarga }
-        // Menyaring produk yang lolos dari harga termurah ke termahal
         .sortedBy { it.harga }
-        // Mengekstrak hanya nama produknya ke dalam List<String>
         .map { it.nama }
 }
 
