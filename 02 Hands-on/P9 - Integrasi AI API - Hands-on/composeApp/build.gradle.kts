@@ -1,6 +1,12 @@
+import java.util.Properties
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+val lokal = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -33,7 +39,6 @@ kotlin {
 
     sourceSets {
         val desktopMain by getting
-        val iosMain by getting
 
         androidMain.dependencies {
             implementation(compose.preview)
@@ -69,6 +74,7 @@ kotlin {
 android {
     namespace = "com.itera.pam.p10"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
+    buildFeatures { buildConfig = true }
 
     defaultConfig {
         applicationId = "com.itera.pam.p10"
@@ -76,6 +82,8 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("String", "GEMINI_API_KEY",
+            "\"${lokal.getProperty("GEMINI_API_KEY", "")}\"")
     }
     sourceSets["main"].apply {
         manifest.srcFile("src/androidMain/AndroidManifest.xml")
