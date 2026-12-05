@@ -16,6 +16,7 @@ fun temperatureSensor(): Flow<Int> = flow {
 
 fun main() = runBlocking {
     temperatureSensor()
+        .onEach { println("Sensor: ${it}°C") }
         .filter { it > 30 }
         .map { "⚠️ WARNING: Suhu tinggi terdeteksi: ${it}°C" }
         .collect { println(it) }
