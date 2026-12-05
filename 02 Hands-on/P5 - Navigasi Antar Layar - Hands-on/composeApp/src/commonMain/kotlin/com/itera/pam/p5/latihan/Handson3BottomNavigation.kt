@@ -12,17 +12,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 
 // Hands-on 3: Bottom Navigation
-// Tiga tab (Home/Search/Profil) dengan NavigationBar yang terhubung ke NavHost.
-// Saat pindah tab, back stack di-pop sampai start destination (popUpTo) dengan
-// state tab disimpan (saveState), tidak membuat salinan tab yang sama
-// (launchSingleTop), dan state tab dipulihkan saat dibuka lagi (restoreState).
-// Hasilnya back stack tidak menumpuk dan tombol Back kembali ke tab Home.
+// Tugas: buat 3 tab (Home/Search/Profil) dengan NavigationBar yang terhubung
+// ke NavHost.
+//
+// CATATAN PENTING: kode navigasi tab DI BAWAH INI SUDAH BISA JALAN, tapi
+// PERILAKUNYA SALAH — coba jalankan, buka tab Home > Search > Home > Search
+// berkali-kali, lalu tekan tombol Back: kamu akan melihat back stack menumpuk
+// dan tidak balik ke tab awal. Ini karena `navigate(route)` di bawah TIDAK
+// menyertakan opsi popUpTo/launchSingleTop/restoreState. Lengkapi TODO untuk
+// memperbaikinya.
 
 private data class Tab(val route: String, val label: String)
 
@@ -36,8 +41,6 @@ private val tabs = listOf(
 fun Handson3Screen() {
     val navController = rememberNavController()
 
-    // Tinggi Scaffold ditetapkan karena App membungkus layar dengan Column
-    // yang bisa di-scroll (tingginya tidak terbatas).
     Scaffold(
         modifier = Modifier.fillMaxWidth().height(500.dp),
         bottomBar = {
@@ -49,6 +52,7 @@ fun Handson3Screen() {
                     NavigationBarItem(
                         selected = currentRoute == tab.route,
                         onClick = {
+                            // Perbaikan bug back stack: back stack tidak menumpuk
                             navController.navigate(tab.route) {
                                 popUpTo(navController.graph.findStartDestination().id) {
                                     saveState = true

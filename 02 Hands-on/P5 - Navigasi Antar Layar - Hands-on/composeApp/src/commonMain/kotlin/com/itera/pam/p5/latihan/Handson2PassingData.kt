@@ -8,15 +8,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
+import androidx.navigation.toRoute
+import kotlinx.serialization.Serializable
 
 // Hands-on 2: Passing Data via Arguments
-// Dari daftar item di Home, `itemId` dikirim sebagai argumen route ke Detail,
-// lalu Detail menampilkan item yang sesuai.
+// Tugas: dari daftar item di Home, kirim `itemId` sebagai argumen route ke
+// Detail, lalu tampilkan item yang sesuai.
+
+// B4.2 Tantangan: rute bertipe, bukan string
+@Serializable object RuteHome
+@Serializable data class RuteDetailItem(val itemId: Int)
 
 private data class Item(val id: Int, val nama: String)
 
@@ -30,13 +34,10 @@ private val daftarItem = listOf(
 fun Handson2Screen() {
     val navController = rememberNavController()
 
-    NavHost(navController = navController, startDestination = "home") {
-        composable("home") { HomeListScreen(navController) }
-        composable(
-            route = "detail/{itemId}",
-            arguments = listOf(navArgument("itemId") { type = NavType.IntType })
-        ) { backStackEntry ->
-            val itemId = backStackEntry.arguments?.getInt("itemId") ?: -1
+    NavHost(navController = navController, startDestination = RuteHome) {
+        composable<RuteHome> { HomeListScreen(navController) }
+        composable<RuteDetailItem> { backStackEntry ->
+            val itemId = backStackEntry.toRoute<RuteDetailItem>().itemId
             DetailItemScreen(navController, itemId)
         }
     }
@@ -47,7 +48,9 @@ private fun HomeListScreen(navController: NavHostController) {
     Column(modifier = Modifier.padding(16.dp)) {
         Text("Daftar Item")
         daftarItem.forEach { item ->
-            Button(onClick = { navController.navigate("detail/${item.id}") }) {
+            Button(onClick = {
+                navController.navigate(RuteDetailItem(item.id))
+            }) {
                 Text(item.nama)
             }
         }
