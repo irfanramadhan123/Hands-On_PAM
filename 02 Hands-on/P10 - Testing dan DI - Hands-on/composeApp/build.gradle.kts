@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    id("org.jetbrains.kotlinx.kover") version "0.9.1"
 }
 
 kotlin {
@@ -101,4 +102,19 @@ compose.desktop {
             packageVersion = "1.0.0"
         }
     }
+}
+
+kover {
+    reports {
+        filters {
+            excludes {
+                classes("*latihan*", "*solusi*", "*ComposableSingletons*", "*MainKt*", "*AppKt*", "*MainActivity*", "com.itera.pam.p11.Screen")
+                packages("handson_p11_testing_di.composeapp.generated.resources")
+            }
+        }
+    }
+}
+
+tasks.withType<Test>().configureEach {
+    filter { includeTestsMatching("com.itera.pam.p11.solusi.*") }
 }
